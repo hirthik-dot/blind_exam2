@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Admin Home - Voice Exam System">
+    <title>Admin Home - Voice Exam System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ios: {
+                            blue: '#007AFF', green: '#34C759', orange: '#FF9500', red: '#FF3B30',
+                            bg: '#F2F2F7', surface: '#FFFFFF', gray1: '#8E8E93', gray4: '#D1D1D6', gray6: '#F2F2F7'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Helvetica Neue"', 'Segoe UI', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'ios': '0 2px 8px rgba(0,0,0,0.08), 0 8px 16px rgba(0,0,0,0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            background-color: var(--ios-bg, #F2F2F7);
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            color: #1c1c1e;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+        .hero-title {
+            line-height: 1.1;
+        }
+        .text-accent-blue {
+            color: #007AFF; 
+        }
+        .ios-btn-primary {
+            background: #007AFF;
+            color: white;
+            border-radius: 16px;
+            padding: 16px 32px;
+            font-weight: 600;
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.2);
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.125rem;
+        }
+        .ios-btn-primary:active { transform: scale(0.96); }
+        .ios-btn-primary:hover { filter: brightness(0.92); box-shadow: 0 6px 16px rgba(0, 122, 255, 0.25); }
+        .ios-btn-primary:focus-visible { outline: 3px solid #007AFF; outline-offset: 3px; }
+        
+        .ios-btn-secondary {
+            background: #FFFFFF;
+            color: #1c1c1e;
+            border-radius: 16px;
+            padding: 16px 24px;
+            font-weight: 600;
+            transition: all 0.15s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .ios-btn-secondary:active { transform: scale(0.96); background: #f2f2f7; }
+        .ios-btn-secondary:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .ios-btn-secondary:focus-visible { outline: 3px solid #007AFF; outline-offset: 3px; }
+
+        .stat-card {
+            background-color: #FFFFFF;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+            border: 1px solid rgba(0,0,0,0.03);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        @keyframes slideUp { 
+            from {opacity:0;transform:translateY(24px)} 
+            to {opacity:1;transform:translateY(0)} 
+        }
+        .animate-slide-up {
+            opacity: 0;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+    </style>
+</head>
+<body class="p-4 sm:p-12 overflow-x-hidden">
+    <div class="max-w-6xl mx-auto w-full">
+        <!-- Floating Back Button -->
+        <a href="index.html" class="absolute top-6 left-6 ios-btn-secondary flex items-center gap-2 p-3 sm:px-4 sm:py-2 text-sm z-50 rounded-full" aria-label="Back to home page">
+            <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+            <span class="hidden sm:inline">Back</span>
+        </a>
+
+        <div class="grid lg:grid-cols-2 gap-12 items-center pt-10">
+            <!-- Left Side: Welcome -->
+            <div class="max-w-xl">
+                <h1 class="text-4xl sm:text-6xl font-extrabold hero-title mb-6 tracking-tight animate-slide-up text-gray-900" tabindex="0">
+                    Administration <br>
+                    <span class="text-gray-500 text-3xl sm:text-5xl mt-2 block">Control Panel</span>
+                </h1>
+                
+                <p class="text-gray-600 text-lg sm:text-xl mb-8 leading-relaxed animate-slide-up delay-100 font-medium tracking-tight" tabindex="0">
+                    Welcome back. Manage student face enrollments, create automated exams, and review semantic AI evaluations in real-time.
+                </p>
+                
+                <div class="space-y-4 mb-10 animate-slide-up delay-100" tabindex="0" aria-label="Key Features Overview">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-[#E8F2FF] flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="users" class="w-5 h-5 text-ios-blue"></i>
+                        </div>
+                        <p class="text-gray-800 font-medium text-lg"><strong>Student Registration</strong> - Face-based enrollment</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-[#E8F8ED] flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="file-edit" class="w-5 h-5 text-ios-green"></i>
+                        </div>
+                        <p class="text-gray-800 font-medium text-lg"><strong>Exam Creation</strong> - Questions & Reference Answers</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-[#FFF4E5] flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="bar-chart-2" class="w-5 h-5 text-ios-orange"></i>
+                        </div>
+                        <p class="text-gray-800 font-medium text-lg"><strong>Result Analytics</strong> - Review semantic AI scoring</p>
+                    </div>
+                </div>
+                
+                <div class="animate-slide-up delay-200">
+                    <a href="admin-login.html" id="admin-login-link" class="ios-btn-primary w-full sm:w-auto" aria-label="Proceed to Admin Login Page">
+                        Proceed to Login <i data-lucide="arrow-right" class="w-6 h-6 ml-1" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right Side: System Stats Panel -->
+            <div class="bg-gray-100 p-8 rounded-[32px] border border-gray-200 shadow-sm animate-slide-up delay-300">
+                <h2 class="text-2xl font-bold mb-6 text-gray-900" tabindex="0">System Overview</h2>
+                
+                <div class="space-y-4">
+                    <!-- Stat 1 -->
+                    <div class="stat-card" tabindex="0" aria-label="Total Registered Students">
+                        <div class="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="users" class="w-7 h-7 text-ios-blue"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 font-medium text-sm text-transform uppercase tracking-wider">Registered Students</p>
+                            <h3 id="stat-students" class="text-3xl font-bold text-gray-900 mt-1">--</h3>
+                        </div>
+                    </div>
+                    
+                    <!-- Stat 2 -->
+                    <div class="stat-card" tabindex="0" aria-label="Active Exams Created">
+                        <div class="w-14 h-14 rounded-2xl bg-green-50 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="file-check-2" class="w-7 h-7 text-ios-green"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 font-medium text-sm text-transform uppercase tracking-wider">Active Exams</p>
+                            <h3 id="stat-exams" class="text-3xl font-bold text-gray-900 mt-1">--</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-gray-200 flex items-center gap-2 text-sm text-gray-500 font-medium">
+                    <span class="w-2 h-2 rounded-full bg-ios-green animate-pulse"></span>
+                    API Connection Live
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        lucide.createIcons();
+
+        const API_BASE = 'http://localhost:5000';
+
+        async function fetchSystemStats() {
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/stats`);
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('stat-students').textContent = data.total_students || 0;
+                    document.getElementById('stat-exams').textContent = data.active_exams || 0;
+                }
+            } catch (error) {
+                console.error("Failed to fetch system stats:", error);
+                document.getElementById('stat-students').textContent = "N/A";
+                document.getElementById('stat-exams').textContent = "N/A";
+            }
+        }
+
+        // Fetch stats on load
+        fetchSystemStats();
+    </script>
+</body>
+</html>

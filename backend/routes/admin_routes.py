@@ -234,3 +234,143 @@ def assign_exam():
         return jsonify({"message": f"Exam {exam_id} assigned to student {student_id}"})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+# ==========================================
+# NEW ENDPOINTS FOR MANAGING STUDENTS & EXAMS
+# ==========================================
+
+@bp.route('/students', methods=['GET'])
+def list_students():
+    """Get a list of all registered students"""
+    try:
+        students = list(get_students().find({}, {'_id': 0}))
+        return jsonify({"students": students})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@bp.route('/students/<student_id>', methods=['PUT', 'DELETE'])
+def manage_student(student_id):
+    """Update or delete a student"""
+    try:
+        if request.method == 'DELETE':
+            result = get_students().delete_one({"student_id": student_id})
+            get_embeddings().delete_one({"student_id": student_id}) # Also delete face embedding
+            if result.deleted_count > 0:
+                return jsonify({"message": f"Student {student_id} deleted successfully"})
+            return jsonify({"error": "Student not found"}), 404
+            
+        elif request.method == 'PUT':
+            data = request.json
+            update_data = {}
+            
+            new_student_id = data.get('student_id')
+            if new_student_id and new_student_id != student_id:
+                if get_students().find_one({"student_id": new_student_id}):
+                    return jsonify({"error": "New Student ID already exists"}), 400
+                update_data['student_id'] = new_student_id
+                
+            if 'name' in data: update_data['name'] = data['name']
+            if 'email' in data: update_data['email'] = data['email']
+            
+            if not update_data:
+                return jsonify({"error": "No data provided to update"}), 400
+                
+            result = get_students().update_one(
+                {"student_id": student_id},
+                {"$set": update_data}
+            )
+            
+            if new_student_id and new_student_id != student_id:
+                # Update cascading references
+                from models import get_embeddings
+                get_embeddings().update_one({"student_id": student_id}, {"$set": {"student_id": new_student_id}})
+                
+            if result.matched_count > 0:
+                return jsonify({"message": f"Student updated successfully"})
+            return jsonify({"error": "Student not found"}), 404
+            
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@bp.route('/exams', methods=['GET'])
+def list_exams():
+    """Get a list of all created exams"""
+    try:
+        exams = list(get_exams().find({}, {'_id': 0}))
+        return jsonify({"exams": exams})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@bp.route('/exams/<exam_id>', methods=['PUT', 'DELETE'])
+def manage_exam(exam_id):
+    """Update or delete an exam"""
+    try:
+        if request.method == 'DELETE':
+            result = get_exams().delete_one({"exam_id": exam_id})
+            get_questions().delete_many({"exam_id": exam_id}) # Also delete associated questions
+            if result.deleted_count > 0:
+                return jsonify({"message": f"Exam {exam_id} deleted successfully"})
+            return jsonify({"error": "Exam not found"}), 404
+            
+        elif request.method == 'PUT':
+            data = request.json
+            update_data = {}
+            
+            new_exam_id = data.get('exam_id')
+            target_exam_id = exam_id
+            if new_exam_id and new_exam_id != exam_id:
+                if get_exams().find_one({"exam_id": new_exam_id}):
+                    return jsonify({"error": "New Exam ID already exists"}), 400
+                update_data['exam_id'] = new_exam_id
+                target_exam_id = new_exam_id
+                
+            if 'title' in data: update_data['title'] = data['title']
+            if 'instructions' in data: update_data['instructions'] = data['instructions']
+            if 'duration_minutes' in data: 
+                try:
+                    update_data['duration_minutes'] = int(data['duration_minutes'])
+                except:
+                    pass
+                    
+            questions = data.get('questions')
+            
+            if not update_data and questions is None:
+                return jsonify({"error": "No data provided to update"}), 400
+                
+            if update_data:
+                result = get_exams().update_one(
+                    {"exam_id": exam_id},
+                    {"$set": update_data}
+                )
+                if result.matched_count == 0:
+                    return jsonify({"error": "Exam not found"}), 404
+                
+            if new_exam_id and new_exam_id != exam_id:
+                # Update cascading references
+                get_questions().update_many({"exam_id": exam_id}, {"$set": {"exam_id": new_exam_id}})
+                get_students().update_many({"assigned_exam_id": exam_id}, {"$set": {"assigned_exam_id": new_exam_id}})
+
+            if questions is not None:
+                # Overwrite questions
+                get_questions().delete_many({"exam_id": target_exam_id})
+                for q in questions:
+                    # Parse concepts
+                    concepts = q.get('key_concepts', '')
+                    if isinstance(concepts, list):
+                        concepts_arr = concepts
+                    else:
+                        concepts_arr = [c.strip() for c in concepts.split(',') if c.strip()]
+                        
+                    question_doc = {
+                        "exam_id": target_exam_id,
+                        "question_number": q.get('question_number', 1),
+                        "question_text": q.get('question_text', ''),
+                        "reference_answer": q.get('reference_answer', ''),
+                        "key_concepts": concepts_arr
+                    }
+                    get_questions().insert_one(question_doc)
+                
+            return jsonify({"message": f"Exam updated successfully"})
+            
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500

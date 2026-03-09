@@ -136,6 +136,8 @@
             <button onclick="switchTab('exam')" id="tab-exam" class="tab-btn hover:text-gray-900 transition-colors flex items-center gap-1.5"><i data-lucide="file-plus-2" class="w-4 h-4"></i> Create Exam</button>
             <button onclick="switchTab('assign')" id="tab-assign" class="tab-btn hover:text-gray-900 transition-colors flex items-center gap-1.5"><i data-lucide="link" class="w-4 h-4"></i> Assign Exam</button>
             <button onclick="switchTab('results')" id="tab-results" class="tab-btn hover:text-gray-900 transition-colors flex items-center gap-1.5"><i data-lucide="bar-chart-3" class="w-4 h-4"></i> View Results</button>
+            <button onclick="switchTab('manage-students')" id="tab-manage-students" class="tab-btn hover:text-gray-900 transition-colors flex items-center gap-1.5"><i data-lucide="users" class="w-4 h-4"></i> Manage Students</button>
+            <button onclick="switchTab('manage-exams')" id="tab-manage-exams" class="tab-btn hover:text-gray-900 transition-colors flex items-center gap-1.5"><i data-lucide="folder-cog" class="w-4 h-4"></i> Manage Exams</button>
         </div>
 
         <!-- Content Area -->
@@ -304,6 +306,102 @@
                 </div>
             </div>
 
+            <!-- ===== MANAGE STUDENTS TAB ===== -->
+            <div id="content-manage-students" class="tab-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold">Manage Students</h3>
+                    <button onclick="fetchManageStudents()" class="ios-btn-secondary text-sm p-1.5 rounded-lg border-none shadow-none text-ios-gray1 hover:bg-gray-100" aria-label="Refresh Students">
+                        <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div id="manageStudentsContainer" class="space-y-4">
+                    <div class="text-center text-ios-gray1 py-12 text-sm bg-gray-50 rounded-2xl border border-black/5">Loading students...</div>
+                </div>
+            </div>
+
+            <!-- ===== MANAGE EXAMS TAB ===== -->
+            <div id="content-manage-exams" class="tab-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold">Manage Exams</h3>
+                    <button onclick="fetchManageExams()" class="ios-btn-secondary text-sm p-1.5 rounded-lg border-none shadow-none text-ios-gray1 hover:bg-gray-100" aria-label="Refresh Exams">
+                        <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div id="manageExamsContainer" class="space-y-4">
+                    <div class="text-center text-ios-gray1 py-12 text-sm bg-gray-50 rounded-2xl border border-black/5">Loading exams...</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Edit Student Modal -->
+    <div id="studentModal" class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden items-center justify-center z-[100] p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl transform scale-95 transition-transform duration-300">
+            <h3 class="text-2xl font-bold mb-6">Edit Student</h3>
+            <form id="editStudentForm" class="space-y-4">
+                <input type="hidden" id="edit-orig-student-id">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Student ID</label>
+                    <input type="text" id="edit-student-id" class="ios-input w-full" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                    <input type="text" id="edit-student-name" class="ios-input w-full" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="edit-student-email" class="ios-input w-full" required>
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="button" onclick="closeStudentModal()" class="ios-btn-secondary flex-1">Cancel</button>
+                    <button type="submit" class="ios-btn-primary flex-1">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Exam Modal -->
+    <div id="examModal" class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden items-center justify-center z-[100] p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-3xl w-full max-w-3xl p-6 shadow-2xl transform scale-95 transition-transform duration-300 max-h-[90vh] flex flex-col">
+            <h3 class="text-2xl font-bold mb-4 flex-shrink-0">Edit Exam</h3>
+            <div class="overflow-y-auto pr-2 pb-4 space-y-6 flex-grow" id="editExamScroll">
+                <form id="editExamForm" class="space-y-4">
+                    <input type="hidden" id="edit-orig-exam-id">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Exam ID</label>
+                            <input type="text" id="edit-exam-id" class="ios-input w-full" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Duration (mins)</label>
+                            <input type="number" id="edit-exam-duration" class="ios-input w-full" required min="1">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                        <input type="text" id="edit-exam-title" class="ios-input w-full" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Instructions</label>
+                        <textarea id="edit-exam-instructions" class="ios-input min-h-[80px] w-full" required></textarea>
+                    </div>
+                    
+                    <div class="border-t border-black/10 pt-4 mt-4">
+                        <div class="flex justify-between items-center mb-4">
+                            <h4 class="text-lg font-bold">Questions</h4>
+                            <button type="button" onclick="addEditExamQuestion()" class="ios-btn-secondary py-1.5 px-3 text-sm flex items-center gap-1">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Add
+                            </button>
+                        </div>
+                        <div id="editQuestionsContainer" class="space-y-4"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="flex gap-3 pt-4 border-t border-black/10 flex-shrink-0">
+                <button type="button" onclick="closeExamModal()" class="ios-btn-secondary flex-1">Cancel</button>
+                <button type="button" onclick="saveExamChanges(event)" class="ios-btn-primary flex-1">Save Exam</button>
+            </div>
         </div>
     </div>
 
@@ -364,6 +462,8 @@
 
             if (tabId === 'register') startRegWebcam();
             if (tabId === 'exam') renderQuestions();
+            if (tabId === 'manage-students') fetchManageStudents();
+            if (tabId === 'manage-exams') fetchManageExams();
             if (tabId === 'results') {
                 fetchResults();
                 resultsInterval = setInterval(fetchResults, 3000);
@@ -682,6 +782,294 @@
                 `).join('');
             } catch (err) {
                 console.error('Error fetching results:', err);
+            }
+        }
+        // ============================
+        // MANAGE STUDENTS
+        // ============================
+        async function fetchManageStudents() {
+            const container = document.getElementById('manageStudentsContainer');
+            container.innerHTML = '<div class="text-center text-ios-gray1 py-12 text-sm bg-gray-50 rounded-2xl border border-black/5">Loading students...</div>';
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/students`);
+                const data = await res.json();
+                if (data.students && data.students.length > 0) {
+                    container.innerHTML = data.students.map(s => `
+                        <div class="bg-white p-5 rounded-2xl border border-black/5 shadow-sm flex items-center justify-between">
+                            <div>
+                                <h4 class="font-bold text-gray-900">${s.name}</h4>
+                                <p class="text-sm text-gray-500">${s.student_id} &middot; ${s.email}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="editStudent('${s.student_id}', '${s.name}', '${s.email}')" class="p-2 text-ios-blue hover:bg-blue-50 rounded-lg"><i data-lucide="edit" class="w-4 h-4"></i></button>
+                                <button onclick="deleteStudent('${s.student_id}')" class="p-2 text-ios-red hover:bg-red-50 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    `).join('');
+                    lucide.createIcons();
+                } else {
+                    container.innerHTML = '<div class="text-center text-ios-gray1 py-12 text-sm bg-gray-50 rounded-2xl border border-black/5">No students registered yet.</div>';
+                }
+            } catch (err) {
+                container.innerHTML = '<div class="text-center text-ios-red py-12 text-sm">Error loading students.</div>';
+            }
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // --- Modals for Students ---
+        function openStudentModal(id, name, email) {
+            document.getElementById('edit-orig-student-id').value = id;
+            document.getElementById('edit-student-id').value = id;
+            document.getElementById('edit-student-name').value = name;
+            document.getElementById('edit-student-email').value = email;
+            const modal = document.getElementById('studentModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.children[0].classList.remove('scale-95');
+            }, 10);
+        }
+
+        function closeStudentModal() {
+            const modal = document.getElementById('studentModal');
+            modal.classList.add('opacity-0');
+            modal.children[0].classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        document.getElementById('editStudentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const origId = document.getElementById('edit-orig-student-id').value;
+            const newId = document.getElementById('edit-student-id').value;
+            const name = document.getElementById('edit-student-name').value;
+            const email = document.getElementById('edit-student-email').value;
+            
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/students/${origId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ student_id: newId, name, email })
+                });
+                if (res.ok) {
+                    closeStudentModal();
+                    fetchManageStudents();
+                } else {
+                    const data = await res.json();
+                    alert(data.error || "Failed to update student.");
+                }
+            } catch(e) { console.error(e); }
+        });
+
+        async function editStudent(studentId, oldName, oldEmail) {
+            openStudentModal(studentId, oldName, oldEmail);
+        }
+
+        async function deleteStudent(studentId) {
+            if(!confirm(`Are you sure you want to delete student ${studentId}? This cannot be undone.`)) return;
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/students/${studentId}`, { method: 'DELETE' });
+                if (res.ok) fetchManageStudents();
+                else alert("Failed to delete student.");
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        // ============================
+        // MANAGE EXAMS
+        // ============================
+        async function fetchManageExams() {
+            const container = document.getElementById('manageExamsContainer');
+            container.innerHTML = '<div class="text-center text-ios-gray1 py-12 text-sm bg-gray-50 rounded-2xl border border-black/5">Loading exams...</div>';
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/exams`);
+                const data = await res.json();
+                if (data.exams && data.exams.length > 0) {
+                    container.innerHTML = data.exams.map(e => `
+                        <div class="bg-white p-5 rounded-2xl border border-black/5 shadow-sm flex items-center justify-between">
+                            <div>
+                                <h4 class="font-bold text-gray-900">${e.title}</h4>
+                                <p class="text-sm text-gray-500">${e.exam_id} &middot; <i data-lucide="clock" class="w-3 h-3 inline"></i> ${e.duration_minutes} min</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="editExam('${e.exam_id}', '${escapeHTML(e.title)}', ${e.duration_minutes})" class="p-2 text-ios-blue hover:bg-blue-50 rounded-lg"><i data-lucide="edit" class="w-4 h-4"></i></button>
+                                <button onclick="deleteExam('${e.exam_id}')" class="p-2 text-ios-red hover:bg-red-50 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    `).join('');
+                    lucide.createIcons();
+                } else {
+                    container.innerHTML = '<div class="text-center text-ios-gray1 py-12 text-sm bg-gray-50 rounded-2xl border border-black/5">No exams created yet.</div>';
+                }
+            } catch (err) {
+                container.innerHTML = '<div class="text-center text-ios-red py-12 text-sm">Error loading exams.</div>';
+            }
+        }
+
+        // --- Modals for Exams ---
+        let editQuestionsArr = [];
+
+        async function editExam(examId, oldTitle, oldDuration) {
+            document.getElementById('edit-orig-exam-id').value = examId;
+            document.getElementById('edit-exam-id').value = examId;
+            document.getElementById('edit-exam-title').value = oldTitle;
+            document.getElementById('edit-exam-duration').value = oldDuration;
+            document.getElementById('edit-exam-instructions').value = 'Loading instructions...';
+            
+            // Try fetch complete exam info for instructions
+            fetch(`${API_BASE}/api/admin/exams`)
+                .then(r=>r.json())
+                .then(d => {
+                    if(d.exams) {
+                        const exam = d.exams.find(e => e.exam_id === examId);
+                        if(exam) document.getElementById('edit-exam-instructions').value = exam.instructions || '';
+                    }
+                });
+
+            // Fetch questions
+            try {
+                const res = await fetch(`${API_BASE}/api/exam/${examId}/questions`);
+                const data = await res.json();
+                editQuestionsArr = data.questions && data.questions.length ? data.questions : [];
+            } catch(e) { editQuestionsArr = []; }
+            
+            if(editQuestionsArr.length === 0) {
+                editQuestionsArr.push({ question_number: 1, question_text: '', reference_answer: '', key_concepts: [] });
+            }
+            
+            renderEditQuestions();
+            openExamModal();
+        }
+
+        function openExamModal() {
+            const modal = document.getElementById('examModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('editExamScroll').scrollTop = 0;
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.children[0].classList.remove('scale-95');
+                lucide.createIcons();
+            }, 10);
+        }
+
+        function closeExamModal() {
+            const modal = document.getElementById('examModal');
+            modal.classList.add('opacity-0');
+            modal.children[0].classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        function renderEditQuestions() {
+            const container = document.getElementById('editQuestionsContainer');
+            container.innerHTML = '';
+            
+            editQuestionsArr.forEach((q, index) => {
+                const concepts = Array.isArray(q.key_concepts) ? q.key_concepts.join(', ') : q.key_concepts;
+                const div = document.createElement('div');
+                div.className = 'bg-gray-50 p-4 rounded-2xl border border-black/5 relative group';
+                div.innerHTML = `
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="font-bold text-sm text-ios-blue bg-blue-50 px-2 py-1 rounded-md">Q${index + 1}</span>
+                        ${editQuestionsArr.length > 1 ? `<button type="button" onclick="removeEditQuestion(${index})" class="text-ios-red opacity-50 hover:opacity-100 p-1 rounded-lg hover:bg-red-50"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}
+                    </div>
+                    <div class="space-y-3">
+                        <input type="text" oninput="editQuestionsArr[${index}].question_text = this.value" class="ios-input w-full text-sm py-2" placeholder="Question Text" value="${escapeHTML(q.question_text || '')}" required>
+                        <textarea oninput="editQuestionsArr[${index}].reference_answer = this.value" class="ios-input w-full min-h-[60px] text-sm py-2" placeholder="Reference Answer" required>${escapeHTML(q.reference_answer || '')}</textarea>
+                        <input type="text" oninput="editQuestionsArr[${index}].key_concepts = this.value" class="ios-input w-full text-sm py-2" placeholder="Key Concepts (comma separated)" value="${escapeHTML(concepts || '')}" required>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            lucide.createIcons();
+        }
+
+        function addEditExamQuestion() {
+            editQuestionsArr.push({ question_number: editQuestionsArr.length + 1, question_text: '', reference_answer: '', key_concepts: '' });
+            renderEditQuestions();
+        }
+
+        function removeEditQuestion(idx) {
+            editQuestionsArr.splice(idx, 1);
+            editQuestionsArr.forEach((q, i) => q.question_number = i + 1);
+            renderEditQuestions();
+        }
+
+        async function saveExamChanges(e) {
+            const origId = document.getElementById('edit-orig-exam-id').value;
+            const newId = document.getElementById('edit-exam-id').value;
+            const title = document.getElementById('edit-exam-title').value;
+            const duration_minutes = document.getElementById('edit-exam-duration').value;
+            const instructions = document.getElementById('edit-exam-instructions').value;
+            
+            if(!newId || !title || !duration_minutes) return alert('Please fill basic exam info');
+            for(let q of editQuestionsArr) {
+                if(!q.question_text || !q.reference_answer || !q.key_concepts) return alert('Please fill all question fields completely');
+            }
+
+            const processedQuestions = editQuestionsArr.map(q => {
+                const conceptsArray = typeof q.key_concepts === 'string' 
+                                        ? q.key_concepts.split(',').map(k=>k.trim()).filter(k=>k) 
+                                        : q.key_concepts;
+                return { ...q, key_concepts: conceptsArray };
+            });
+
+            const submitBtn = e.currentTarget;
+            const origText = submitBtn.textContent;
+            submitBtn.textContent = 'Saving...';
+            submitBtn.disabled = true;
+
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/exams/${origId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        exam_id: newId, 
+                        title, 
+                        duration_minutes: parseInt(duration_minutes), 
+                        instructions, 
+                        questions: processedQuestions 
+                    })
+                });
+                if (res.ok) {
+                    closeExamModal();
+                    fetchManageExams();
+                } else {
+                    const data = await res.json();
+                    alert(data.error || "Failed to update exam.");
+                }
+            } catch(error) {
+                console.error(error);
+                alert("Error saving exam");
+            } finally {
+                submitBtn.textContent = origText;
+                submitBtn.disabled = false;
+            }
+        }
+
+        async function deleteExam(examId) {
+            if(!confirm(`Are you sure you want to delete exam ${examId}? This will delete the exam and all its associated questions FOREVER.`)) return;
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/exams/${examId}`, { method: 'DELETE' });
+                if (res.ok) fetchManageExams();
+                else alert("Failed to delete exam.");
+            } catch(e) {
+                console.error(e);
             }
         }
 
